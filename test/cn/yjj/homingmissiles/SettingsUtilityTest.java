@@ -14,8 +14,8 @@ public final class SettingsUtilityTest {
         if (SettingsManager.HARD_MAX_TRACKED_PER_PLAYER != 4) {
             throw new AssertionError("hard per-player limit must stay at four");
         }
-        if (SettingsManager.CONFIG_VERSION != 7) {
-            throw new AssertionError("configuration version must be seven");
+        if (SettingsManager.CONFIG_VERSION != 8) {
+            throw new AssertionError("configuration version must be eight");
         }
         equal(SettingsManager.compact(8.0), "8", "integer compact");
         equal(SettingsManager.compact(0.015), "0.015", "decimal compact");
@@ -30,8 +30,8 @@ public final class SettingsUtilityTest {
         }
         SettingsManager manager = new SettingsManager(new HomingMissilesPlugin());
         manager.reload();
-        if (manager.tunables().size() != 16) {
-            throw new AssertionError("expected sixteen tunable parameters");
+        if (manager.tunables().size() != 17) {
+            throw new AssertionError("expected seventeen tunable parameters");
         }
         for (SettingsManager.Tunable tunable : manager.tunables().values()) {
             double value = manager.currentTunableValue(tunable);
@@ -44,6 +44,9 @@ public final class SettingsUtilityTest {
         }
         if (manager.currentTunableValue(manager.tunables().get("lock-cone")) != 9.0) {
             throw new AssertionError("lock-cone must map to manual lock cone");
+        }
+        if (manager.currentTunableValue(manager.tunables().get("lock-glide-drag")) != 0.94) {
+            throw new AssertionError("lock-glide-drag must map to manual lock glide drag");
         }
         System.out.println("SettingsUtilityTest: PASS");
     }

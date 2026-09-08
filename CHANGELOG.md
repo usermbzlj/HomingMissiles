@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.2.0 — 2026-08-07
+
+- 新增：滑翔飞行中拉住制导弓进行手动锁定时施加空气刹车，每 tick 按 `targeting.manual-lock.glide-drag-per-tick`（默认 0.94，1.0 关闭）比例衰减速度，让空中瞄准更稳定；该参数同时注册为 `/hbow tune lock-glide-drag` 在线调参项，配置版本升至 8。
+
+- 修复威胁方向指示左右镜像：`directionSector` 与 `cardinal` 的相对方位符号与 3.1.3 修正后的 `targetScreenX` 相反，导致来袭导弹箭头（Fabric Mod 与资源包字形）显示在与实际相反的一侧；现与屏幕几何一致，并补充朝北观察的回归测试。
+- 修复 Fabric Mod 客户端在地面（非滑翔）被锁定时没有任何视觉来袭警告的问题：威胁指示现在独立于飞行 HUD 渲染，仍遵循玩家 HUD 开关。
+- 统一威胁紧急度阈值：客户端 Mod 颜色分档与来袭警报音的 critical 判定均采用资源包字形的 0.38 / 0.72 分档（客户端新增橙色中间档），取代原先的 0.65。
+- 修复 `playLockSounds` 在目标为 null 时的潜在 NPE；`decodeSha1` 增加长度与十六进制校验，配置错误时在推送前记录警告并降级，不再向调度 tick 抛出异常。
+- 修复 `progradeGlyph` 对垂直速度 NaN 的防护漏洞。
+
 ## 3.1.4 — 2026-08-07
 
 - 修复 `/hbow tune` 查询表在读取 `lock-time` 时抛出“未映射的参数”并中断的问题，同时补齐 `lock-cone`。

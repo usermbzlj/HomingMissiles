@@ -14,11 +14,13 @@ import java.util.Locale;
 final class FlightHudRenderer {
     private static final int GREEN = 0xFF48FF69;
     private static final int AMBER = 0xFFFFB22F;
+    private static final int ORANGE = 0xFFFF6623;
     private static final int RED = 0xFFFF4538;
 
     private final HudState state;
     private float fullVisibility;
     private float aimVisibility;
+    private float threatVisibility;
     private float smoothYaw;
     private float smoothPitch;
     private double smoothSpeed;
@@ -40,10 +42,14 @@ final class FlightHudRenderer {
         boolean live = player != null && state.live() && packet.serverEnabled();
         boolean showFull = live && packet.fullHudEnabled() && (packet.gliding() || player.isFallFlying());
         boolean showAim = live && packet.aiming();
+        // Incoming-missile warnings render in every movement state so that Mod
+        // users on foot are not blind compared with the BossBar fallback.
+        boolean showThreat = live && packet.fullHudEnabled() && packet.threatened();
 
         fullVisibility = approach(fullVisibility, showFull ? 1.0f : 0.0f, showFull ? 0.16f : 0.22f);
         aimVisibility = approach(aimVisibility, showAim ? 1.0f : 0.0f, showAim ? 0.25f : 0.30f);
-        if (player == null || (fullVisibility < 0.01f && aimVisibility < 0.01f)) {
+        threatVisibility = approach(threatVisibility, showThreat ? 1.0f : 0.0f, showThreat ? 0.25f : 0.30f);
+        if (player == null || (fullVisibility < 0.01f && aimVisibility < 0.01f && threatVisibility < 0.01f)) {
             initialized = false;
             return;
         }
@@ -65,12 +71,17 @@ final class FlightHudRenderer {
             drawAim(graphics, minecraft, centerX, centerY, halfWidth, halfHeight,
                     packet, aimVisibility);
         }
+        if (threatVisibility >= 0.01f) {
+            drawThreat(graphics, minecraft, centerX, centerY, halfWidth, halfHeight,
+                    packet, threatVisibility);
+        }
     }
 
     void reset() {
         initialized = false;
         fullVisibility = 0;
         aimVisibility = 0;
+        threatVisibility = 0;
     }
 
     private void updateTelemetry(LocalPlayer player, HudProtocol.StatePayload packet) {
@@ -152,9 +163,6 @@ final class FlightHudRenderer {
         g.drawString(mc.font, hardpoints, left + 7, bottom - 12, color, false);
 
         drawFlightPath(g, cx, cy, hw, hh, color);
-        if (packet.threatened()) {
-            drawThreat(g, mc, cx, cy, hw, hh, packet);
-        }
     }
 
     private void drawFlightPath(GuiGraphics g, int cx, int cy, int hw, int hh, int color) {
@@ -199,12 +207,14 @@ final class FlightHudRenderer {
     }
 
     private void drawThreat(GuiGraphics g, Minecraft mc, int cx, int cy, int hw, int hh,
-                            HudProtocol.StatePayload packet) {
+                            HudProtocol.StatePayload packet, float visibility) {
         double angle = packet.threatSector() * Math.PI / 4.0;
         int x = cx + (int) Math.round(-Math.sin(angle) * hw * 0.82);
         int y = cy + (int) Math.round(-Math.cos(angle) * hh * 0.82);
-        int base = packet.threatProximity() >= 0.65f ? RED : AMBER;
-        int color = alpha(base, fullVisibility);
+        // Same urgency bands as the server-side resource-pack glyph atlas.
+        int base = packet.threatProximity() >= 0.72f ? RED
+                : packet.threatProximity() >= 0.38f ? ORANGE : AMBER;
+        int color = alpha(base, visibility);
         bracket(g, x, y, 6, color);
         String warning = packet.threatCount() > 1 ? "MISSILE ×" + packet.threatCount() : "MISSILE";
         g.drawCenteredString(mc.font, warning, cx, cy - hh + 19, color);

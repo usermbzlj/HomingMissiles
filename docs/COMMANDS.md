@@ -130,6 +130,7 @@
 - `switch-advantage`
 - `lock-time`
 - `lock-cone`
+- `lock-glide-drag`
 
 ### `/hbow tune reset <参数>`
 

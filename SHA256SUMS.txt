@@ -1,4 +1,4 @@
-b7de313587f6ff704a86bb78f4a878c232c143c6da11823e109f779b37302233  HomingMissiles-3.1.4.jar
-f9b71fd522c5b2dfe43e0112f4f68d94d433ac22d410a7501c78a6b517370bee  HomingMissiles-HUD-Fabric-1.21.11-3.1.4.jar
-fefc97d8df857908c0948c3655ea7607207edcf894c847a0e73b65bd74d6fef6  HomingMissiles-HUD-1.21.11.zip
+51014a8c73fbd14ced6e0fe9728e577a7fbacccdbae71884e41065cc834dd266  HomingMissiles-3.2.0.jar
+8733377faf89dca65f83baa2ec47f68d518a3baaa38596013d9294d0368a0648  HomingMissiles-HUD-Fabric-1.21.11-3.2.0.jar
 00014230c85b9f8995efdb2e51acafd55c0dd1abdf085e1daed328d96cd90988  HomingMissiles-HUD-1.21.4.zip
+fefc97d8df857908c0948c3655ea7607207edcf894c847a0e73b65bd74d6fef6  HomingMissiles-HUD-1.21.11.zip

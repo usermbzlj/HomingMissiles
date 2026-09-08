@@ -30,9 +30,10 @@ public final class HudFormatTest {
 
     public static void main(String[] args) {
         // Facing south (yaw 0): threat to the south is forward
+        // Facing south (yaw 0): east (+X) is on the viewer's left, west (-X) on the right
         equal(HudFormat.cardinal(0f, 0, 0, 0, 10), "↑", "south forward");
-        equal(HudFormat.cardinal(0f, 0, 0, -10, 0), "←", "south left/west");
-        equal(HudFormat.cardinal(0f, 0, 0, 10, 0), "→", "south right/east");
+        equal(HudFormat.cardinal(0f, 0, 0, -10, 0), "→", "south right/west");
+        equal(HudFormat.cardinal(0f, 0, 0, 10, 0), "←", "south left/east");
         equal(HudFormat.cardinal(0f, 0, 0, 0, -10), "↓", "south behind");
         equal(HudFormat.cardinal(0f, 0, 0, 0, 0), "·", "coincident");
 
@@ -44,9 +45,12 @@ public final class HudFormatTest {
         equal(HudFormat.warningInterval(48.0, 48.0, 4, 24), 24, "distant warning");
         equal(HudFormat.warningInterval(0.0, 48.0, 4, 24), 4, "terminal warning");
         equal(HudFormat.directionSector(0f, 0, 0, 0, 10), 0, "forward sector");
-        equal(HudFormat.directionSector(0f, 0, 0, -10, 0), 2, "left sector");
+        equal(HudFormat.directionSector(0f, 0, 0, 10, 0), 2, "left sector");
         equal(HudFormat.directionSector(0f, 0, 0, 0, -10), 4, "rear sector");
-        equal(HudFormat.directionSector(0f, 0, 0, 10, 0), 6, "right sector");
+        equal(HudFormat.directionSector(0f, 0, 0, -10, 0), 6, "right sector");
+        // Sectors must agree with targetScreenX: the same side of the view frustum
+        equal(HudFormat.directionSector(180f, 0, 0, 10, 0), 6, "north-facing east is right");
+        equal(HudFormat.directionSector(180f, 0, 0, -10, 0), 2, "north-facing west is left");
         equal(HudFormat.baseGlyph(), '\uE100', "base layer glyph");
         equal(HudFormat.weaponGlyph(0), '\uE101', "empty hardpoint layer");
         equal(HudFormat.shooterGlyph(4), '\uE105', "four-channel compatibility glyph");
@@ -74,6 +78,7 @@ public final class HudFormatTest {
         near(HudFormat.targetScreenX(180f, -10.0, 0.0, 90.0), -1.0, 1.0E-9,
                 "facing north puts west target on screen left");
         equal(HudFormat.progradeGlyph(0f, 0f, 0.0, 0.0, 0.0), '\uE28A', "stationary prograde");
+        equal(HudFormat.progradeGlyph(0f, 0f, 0.5, Double.NaN, 0.0), '\uE28A', "NaN vertical prograde");
         equal(HudFormat.lockMarkerGlyph(0.0, 0.0, false), '\uE2BB', "acquiring marker center");
         equal(HudFormat.lockMarkerGlyph(0.0, 0.0, true), '\uE2EC', "locked marker center");
         equal(HudFormat.lockProgressGlyph(0.0, false), '\uE305', "lock progress start");

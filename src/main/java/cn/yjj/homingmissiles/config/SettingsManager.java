@@ -16,7 +16,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 
 public final class SettingsManager {
-    public static final int CONFIG_VERSION = 7;
+    public static final int CONFIG_VERSION = 8;
     public static final int HARD_MAX_TRACKED_PER_PLAYER = 4;
 
     private static final Map<String, Tunable> TUNABLES;
@@ -56,6 +56,9 @@ public final class SettingsManager {
                 "手动锁定时长（tick）", PluginSettings::manualLockDurationTicks));
         register(tunables, new Tunable("lock-cone", "targeting.manual-lock.cone-degrees", 9.0, 1.0, 45.0,
                 "手动锁定视锥半角（度）", PluginSettings::manualLockConeDegrees));
+        register(tunables, new Tunable("lock-glide-drag", "targeting.manual-lock.glide-drag-per-tick",
+                0.94, 0.5, 1.0,
+                "滑翔锁定减速（每 tick 速度保留比例，1.0 关闭）", PluginSettings::manualLockGlideDragPerTick));
         TUNABLES = Collections.unmodifiableMap(tunables);
 
         Map<String, Preset> presets = new LinkedHashMap<>();
@@ -133,6 +136,8 @@ public final class SettingsManager {
                 c, "targeting.manual-lock.cone-degrees", 9.0, 1.0, 45.0, warnings);
         double manualLockBreakCone = boundedDouble(
                 c, "targeting.manual-lock.break-cone-degrees", 14.0, 1.0, 60.0, warnings);
+        double manualLockGlideDrag = boundedDouble(
+                c, "targeting.manual-lock.glide-drag-per-tick", 0.94, 0.5, 1.0, warnings);
         if (manualLockBreakCone < manualLockCone) {
             warnings.add("targeting.manual-lock.break-cone-degrees 小于锁定视锥，已在内存中提升为 "
                     + manualLockCone);
@@ -155,7 +160,7 @@ public final class SettingsManager {
         int bowPowerLevel = boundedInt(c, "item.enchantments.power-level", 5, 0, 5, warnings);
         int clientModDetectionTicks = boundedInt(c, "hud.client-mod.detection-grace-ticks", 40, 10, 200, warnings);
         String clientModDownloadUrl = c.getString("hud.client-mod.download-url",
-                "https://github.com/usermbzlj/HomingMissiles/releases/tag/v3.1.4").trim();
+                "https://github.com/usermbzlj/HomingMissiles/releases/tag/v3.2.0").trim();
         if (!clientModDownloadUrl.isEmpty()
                 && (!isHttpUrl(clientModDownloadUrl) || !isAscii(clientModDownloadUrl))) {
             warnings.add("hud.client-mod.download-url 必须是只含 ASCII 的 http/https URL，已忽略");
@@ -235,6 +240,7 @@ public final class SettingsManager {
                 manualLockGrace,
                 manualLockCone,
                 manualLockBreakCone,
+                manualLockGlideDrag,
                 globalLimit,
                 perPlayerLimit,
                 cooldown,

@@ -31,6 +31,7 @@ public record PluginSettings(
         int manualLockGraceTicks,
         double manualLockConeDegrees,
         double manualLockBreakConeDegrees,
+        double manualLockGlideDragPerTick,
         int maxTrackedArrows,
         int maxTrackedPerPlayer,
         int launchCooldownTicks,

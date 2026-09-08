@@ -35,8 +35,8 @@ public final class HudFormat {
         double relative = wrapDegrees(absolute - viewerYawDegrees);
         int quarter = (int) Math.round(relative / 90.0);
         return switch (quarter) {
-            case 1, -3 -> "←";
-            case -1, 3 -> "→";
+            case 1, -3 -> "→";
+            case -1, 3 -> "←";
             case 2, -2 -> "↓";
             default -> "↑";
         };
@@ -94,6 +94,8 @@ public final class HudFormat {
     /**
      * Returns one of eight relative sectors. 0 is forward, 2 is left,
      * 4 is behind and 6 is right, matching the HUD sprite atlas.
+     * A positive relative yaw means the target is on the viewer's right,
+     * so the sign is flipped to place it in the correct screen-side sector.
      */
     public static int directionSector(float viewerYawDegrees,
                                       double fromX, double fromZ,
@@ -105,7 +107,7 @@ public final class HudFormat {
         }
         double absolute = Math.toDegrees(Math.atan2(-dx, dz));
         double relative = ((absolute - viewerYawDegrees) % 360.0 + 360.0) % 360.0;
-        return Math.floorMod((int) Math.round(relative / 45.0), 8);
+        return Math.floorMod((int) Math.round(-relative / 45.0), 8);
     }
 
     public static int urgencyBand(double proximity) {
@@ -170,7 +172,8 @@ public final class HudFormat {
     public static char progradeGlyph(float viewerYawDegrees, float viewerPitchDegrees,
                                      double velocityX, double velocityY, double velocityZ) {
         double horizontal = Math.hypot(velocityX, velocityZ);
-        if (!Double.isFinite(horizontal) || horizontal * horizontal + velocityY * velocityY < 1.0E-6) {
+        if (!Double.isFinite(velocityX) || !Double.isFinite(velocityY) || !Double.isFinite(velocityZ)
+                || horizontal * horizontal + velocityY * velocityY < 1.0E-6) {
             return (char) (PROGRADE_GLYPH_BASE + 24);
         }
 

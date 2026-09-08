@@ -195,7 +195,14 @@ public final class LockHudService implements PluginMessageListener {
             return;
         }
 
-        byte[] sha1 = decodeSha1(settings.hudResourcePackSha1());
+        byte[] sha1;
+        try {
+            sha1 = decodeSha1(settings.hudResourcePackSha1());
+        } catch (IllegalArgumentException ex) {
+            plugin.getLogger().warning("HUD 资源包 SHA-1 配置无效，已跳过资源包推送: " + ex.getMessage());
+            recommendClientMod(player, settings);
+            return;
+        }
         player.addResourcePack(
                 HUD_PACK_ID,
                 url,
@@ -581,13 +588,13 @@ public final class LockHudService implements PluginMessageListener {
                 threat.arrowX - eye.getX(),
                 threat.arrowY - eye.getY(),
                 threat.arrowZ - eye.getZ());
-        Location cue = target.getEyeLocation();
+        Location cue = eye.clone();
         if (towardThreat.lengthSquared() > 1.0E-8) {
             cue.add(towardThreat.normalize().multiply(4.0));
         }
 
         if (hasCustomAudio(target)) {
-            String event = proximity >= 0.65 ? SOUND_MISSILE_CRITICAL : SOUND_MISSILE_WARNING;
+            String event = HudFormat.urgencyBand(proximity) >= 2 ? SOUND_MISSILE_CRITICAL : SOUND_MISSILE_WARNING;
             target.playSound(cue, event, SoundCategory.PLAYERS,
                     (float) (0.55 + proximity * 0.35),
                     (float) (0.92 + proximity * 0.16));
@@ -595,7 +602,7 @@ public final class LockHudService implements PluginMessageListener {
             float sensorVolume = (float) (0.35 + proximity * 0.45);
             float sensorPitch = (float) (0.62 + proximity * 0.68);
             target.playSound(cue, Sound.BLOCK_SCULK_SENSOR_CLICKING, sensorVolume, sensorPitch);
-            if (proximity >= 0.65) {
+            if (HudFormat.urgencyBand(proximity) >= 2) {
                 target.playSound(cue, Sound.ENTITY_WARDEN_HEARTBEAT,
                         (float) (0.25 + proximity * 0.35),
                         (float) (0.82 + proximity * 0.28));
@@ -614,12 +621,14 @@ public final class LockHudService implements PluginMessageListener {
                 shooter.playSound(shooter.getLocation(), Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.35f, 1.8f);
             }
         }
-        if (hasCustomAudio(target)) {
-            target.playSound(target.getLocation(), SOUND_MISSILE_WARNING,
-                    SoundCategory.PLAYERS, 0.85f, 0.88f);
-        } else {
-            target.playSound(target.getLocation(), Sound.BLOCK_BEACON_DEACTIVATE, 0.75f, 0.65f);
-            target.playSound(target.getLocation(), Sound.ENTITY_WARDEN_HEARTBEAT, 0.6f, 1.05f);
+        if (target != null && target.isOnline()) {
+            if (hasCustomAudio(target)) {
+                target.playSound(target.getLocation(), SOUND_MISSILE_WARNING,
+                        SoundCategory.PLAYERS, 0.85f, 0.88f);
+            } else {
+                target.playSound(target.getLocation(), Sound.BLOCK_BEACON_DEACTIVATE, 0.75f, 0.65f);
+                target.playSound(target.getLocation(), Sound.ENTITY_WARDEN_HEARTBEAT, 0.6f, 1.05f);
+            }
         }
     }
 
@@ -702,9 +711,17 @@ public final class LockHudService implements PluginMessageListener {
         if (value == null || value.isBlank()) {
             return null;
         }
+        String trimmed = value.trim();
+        if (trimmed.length() != 40) {
+            throw new IllegalArgumentException("SHA-1 必须为 40 位十六进制字符，当前长度 " + trimmed.length());
+        }
         byte[] result = new byte[20];
-        for (int i = 0; i < result.length; i++) {
-            result[i] = (byte) Integer.parseInt(value.substring(i * 2, i * 2 + 2), 16);
+        try {
+            for (int i = 0; i < result.length; i++) {
+                result[i] = (byte) Integer.parseInt(trimmed.substring(i * 2, i * 2 + 2), 16);
+            }
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("SHA-1 包含非十六进制字符", ex);
         }
         return result;
     }

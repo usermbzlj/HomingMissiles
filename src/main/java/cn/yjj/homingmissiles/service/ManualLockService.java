@@ -61,7 +61,21 @@ public final class ManualLockService {
                     state.locked,
                     state.screenX,
                     state.screenY);
+            applyGlideDrag(shooter, settings);
         }
+    }
+
+    /** Air-brake applied while drawing the homing bow in Elytra flight. */
+    private static void applyGlideDrag(Player shooter, PluginSettings settings) {
+        double drag = settings.manualLockGlideDragPerTick();
+        if (drag >= 1.0 || !shooter.isGliding()) {
+            return;
+        }
+        Vector velocity = shooter.getVelocity();
+        if (velocity.lengthSquared() < EPSILON) {
+            return;
+        }
+        shooter.setVelocity(velocity.multiply(drag));
     }
 
     public Player lockedTarget(Player shooter) {
