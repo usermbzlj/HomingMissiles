@@ -315,12 +315,13 @@ logs/latest.log
 ## 项目结构
 
 ```text
-HomingMissilesPlugin/
+HomingMissiles/
 ├─ pom.xml
 ├─ README.md
 ├─ CONTRIBUTING.md
 ├─ CHANGELOG.md
 ├─ LICENSE.txt
+├─ SHA256SUMS.txt
 ├─ src/main/java/cn/yjj/homingmissiles/
 │  ├─ HomingMissilesPlugin.java
 │  ├─ command/
@@ -337,12 +338,14 @@ HomingMissilesPlugin/
 │  ├─ service/
 │  │  ├─ HomingService.java
 │  │  ├─ ManualLockService.java
-│  │  └─ LockHudService.java
+│  │  ├─ LockHudService.java
+│  │  └─ HudPackServer.java
 │  └─ util/
 │     ├─ CommandUtil.java
 │     ├─ GuidanceMath.java
 │     ├─ HudFormat.java
 │     ├─ MessageService.java
+│     ├─ ParticleEffectSupport.java
 │     └─ VectorMath.java
 ├─ src/main/resources/
 │  ├─ plugin.yml
@@ -378,6 +381,7 @@ HomingMissilesPlugin/
    ├─ COMMANDS.md
    ├─ CONFIGURATION.md
    ├─ HUD_RESOURCE_PACK.md
+   ├─ CLIENT_MOD.md
    ├─ DEVELOPMENT.md
    ├─ ARCHITECTURE.md
    └─ RELEASING.md
@@ -395,12 +399,14 @@ HomingMissilesPlugin/
 | `HomingService` | 箭状态、目标选择、每 tick 制导、持久化恢复、限制和诊断 |
 | `ManualLockService` | 拉弓期间的视锥筛选、锁定进度/容错与单次目标消费 |
 | `LockHudService` | 检测客户端 Mod、同步玩家 HUD 偏好/武器状态、延迟发送资源包、组合纯服务端居中 HMD、维护 BossBar 与空间警报 |
+| `HudPackServer` | 插件内置的小型 HTTP 服务，可选，用来向玩家提供像素 HUD 资源包；只开放一个固定路径，只接受 GET/HEAD |
 | `TrackedArrow` | 单支在途箭的目标观测、拉远计数和后程点火状态 |
 | `HomingBowCommand` | 命令路由、权限、帮助、参数校验和 Tab 补全 |
 | `MessageService` | 消息模板、占位符、聊天与 Action Bar 输出 |
 | `GuidanceMath` | 动态截击时间解与后程发动机点火判定 |
 | `HudFormat` | 535 个图层字形、负间距叠层、细粒度飞行仪表、49 区标定框、锁定进度、八方向与警报节奏映射 |
 | `VectorMath` | 有限角速度转向与数值边界保护 |
+| `ParticleEffectSupport` | 适配不同 Paper API 版本之间粒子数据类型的变化 |
 | `CommandUtil` | 前缀过滤、编辑距离和命令建议 |
 
 更详细的组件关系见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
@@ -584,14 +590,14 @@ VectorMath.rotateTowards
 ## 配置、命令与权限
 
 - 完整命令：[`docs/COMMANDS.md`](docs/COMMANDS.md)
-- 完整配置：[`docs/CONFIGURATION.md`](docs/CONFIGURATION.md)（含手动标定、远距保持、后程加速、`hud.*` 与 `config-version: 7`）
+- 完整配置：[`docs/CONFIGURATION.md`](docs/CONFIGURATION.md)（含手动标定、远距保持、后程加速、`hud.*` 与 `config-version: 8`）
 - Fabric 客户端 Mod：[`docs/CLIENT_MOD.md`](docs/CLIENT_MOD.md)
 - 像素 HUD 部署：[`docs/HUD_RESOURCE_PACK.md`](docs/HUD_RESOURCE_PACK.md)
 - 安装和排错：[`docs/INSTALL.md`](docs/INSTALL.md)
 - 开发工作流：[`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md)
 - 变更记录：[`CHANGELOG.md`](CHANGELOG.md)
 
-升级后，旧配置缺失的新字段会使用 7 版安全默认值并在重载时给出版本警告；文件不会被自动覆盖。7 版新增 Mod 自动检测和个人 HUD 开关。要启用纯服务端像素 HMD，仍需补齐 `hud.resource-pack.url` 与 `sha1`，或把资源合并进全服资源包后启用 `assume-server-pack-provides-hud`。
+升级后，旧配置缺失的新字段会使用当前版本（8 版）的安全默认值并在重载时给出版本警告；文件不会被自动覆盖。7 版新增 Mod 自动检测和个人 HUD 开关，8 版新增滑翔锁定时的空气刹车 `targeting.manual-lock.glide-drag-per-tick`。要启用纯服务端像素 HMD，仍需补齐 `hud.resource-pack.url` 与 `sha1`，或把资源合并进全服资源包后启用 `assume-server-pack-provides-hud`。
 
 常用命令：
 
