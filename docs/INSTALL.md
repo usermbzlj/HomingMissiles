@@ -89,7 +89,7 @@ bash replace-homingmissiles-3.2.0.sh \
 发布 JAR 的固定校验值：
 
 ```text
-SHA-256  b7de313587f6ff704a86bb78f4a878c232c143c6da11823e109f779b37302233
+SHA-256  51014a8c73fbd14ced6e0fe9728e577a7fbacccdbae71884e41065cc834dd266
 ```
 
 服务器由面板而不是独立 systemd 单元管理时，脚本会在发现运行中的 Java 进程后安全退出。先通过面板完整停服，再使用：
