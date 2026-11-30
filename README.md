@@ -10,8 +10,24 @@
 > 源码仓库：https://github.com/usermbzlj/HomingMissiles  
 > 生产基线：Leaf `1.21.11`；特效层会在运行时适配 `FLASH` 的旧版无数据与新版 `Color` 数据签名。该记录不等于对所有 Paper 分支和未来版本的无条件兼容保证。
 
+## 文档在哪
+
+| 想做的事 | 看哪份 |
+|---|---|
+| 在服务器上安装、升级、排查问题 | [`docs/INSTALL.md`](docs/INSTALL.md) |
+| 查命令和权限 | [`docs/COMMANDS.md`](docs/COMMANDS.md) |
+| 改配置（手动标定、远距保持、后程加速、`hud.*`，当前 `config-version: 8`） | [`docs/CONFIGURATION.md`](docs/CONFIGURATION.md) |
+| 给玩家装 Fabric 客户端 HUD Mod | [`docs/CLIENT_MOD.md`](docs/CLIENT_MOD.md) |
+| 不装 Mod，用资源包显示像素 HUD | [`docs/HUD_RESOURCE_PACK.md`](docs/HUD_RESOURCE_PACK.md) |
+| 参与开发、日常调试 | [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) |
+| 了解内部组件怎么配合 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
+| 发布新版本 | [`docs/RELEASING.md`](docs/RELEASING.md) |
+| 提交改动前的协作规范 | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| 各版本改了什么 | [`CHANGELOG.md`](CHANGELOG.md) |
+
 ## 目录
 
+- [文档在哪](#文档在哪)
 - [给服务器管理员：快速安装](#给服务器管理员快速安装)
 - [给开发者：从零构建](#给开发者从零构建)
 - [验证与测试](#验证与测试)
@@ -589,13 +605,7 @@ VectorMath.rotateTowards
 
 ## 配置、命令与权限
 
-- 完整命令：[`docs/COMMANDS.md`](docs/COMMANDS.md)
-- 完整配置：[`docs/CONFIGURATION.md`](docs/CONFIGURATION.md)（含手动标定、远距保持、后程加速、`hud.*` 与 `config-version: 8`）
-- Fabric 客户端 Mod：[`docs/CLIENT_MOD.md`](docs/CLIENT_MOD.md)
-- 像素 HUD 部署：[`docs/HUD_RESOURCE_PACK.md`](docs/HUD_RESOURCE_PACK.md)
-- 安装和排错：[`docs/INSTALL.md`](docs/INSTALL.md)
-- 开发工作流：[`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md)
-- 变更记录：[`CHANGELOG.md`](CHANGELOG.md)
+完整命令见 [`docs/COMMANDS.md`](docs/COMMANDS.md)，完整配置见 [`docs/CONFIGURATION.md`](docs/CONFIGURATION.md)。其余文档的入口见开头的[文档在哪](#文档在哪)。
 
 升级后，旧配置缺失的新字段会使用当前版本（8 版）的安全默认值并在重载时给出版本警告；文件不会被自动覆盖。7 版新增 Mod 自动检测和个人 HUD 开关，8 版新增滑翔锁定时的空气刹车 `targeting.manual-lock.glide-drag-per-tick`。要启用纯服务端像素 HMD，仍需补齐 `hud.resource-pack.url` 与 `sha1`，或把资源合并进全服资源包后启用 `assume-server-pack-provides-hud`。
 
